@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hardware – Interactive Lab</title>
+<meta name="claude:search" content="An interactive study lab for Cambridge IGCSE and O Level Computer Science Chapter 3, Hardware. Students step through the fetch-decode-execute cycle with CPU registers, explore input and output devices, simulate sensors with an ADC and actuator, play with RAM and virtual memory, check MAC and IP addresses, and take a 47-question topic quiz. Clean tabbed revision tool.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#1f2328;--mute:#5d6570;--line:#dcdad2;--acc:#1d6fd6;--accbg:#e3effc;--ok:#1b7f3b;--okbg:#e2f4e7;--bad:#b3261e;--badbg:#fbe7e5;--onink:#fff;--hi:#fff3c4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181c;--card:#1f2328;--ink:#e8eaed;--mute:#a0a7b0;--line:#363c44;--acc:#6aa9f5;--accbg:#1b2c43;--ok:#6fcf8c;--okbg:#17301f;--bad:#f2867f;--badbg:#3a1d1b;--onink:#10151b;--hi:#4a3f12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15181c;--card:#1f2328;--ink:#e8eaed;--mute:#a0a7b0;--line:#363c44;--acc:#6aa9f5;--accbg:#1b2c43;--ok:#6fcf8c;--okbg:#17301f;--bad:#f2867f;--badbg:#3a1d1b;--onink:#10151b;--hi:#4a3f12;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:16px}h1{font-size:1.4rem;margin:.2rem 0}.sub{color:var(--mute);margin:0 0 12px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+nav button{white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;border-radius:999px;cursor:pointer;font:inherit;font-size:.9rem}
+nav button.on{background:var(--acc);color:var(--onink);border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}.card h2{font-size:1.1rem;margin:0 0 6px}
+.tip{background:var(--accbg);border-radius:8px;padding:8px 12px;font-size:.92rem;margin:8px 0}
+.big{font:700 1.2rem monospace;word-break:break-all}.mono{font-family:monospace}
+input[type=text],input[type=number],select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;max-width:380px}
+input[type=range]{width:100%;max-width:380px}
+.btn{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:var(--onink);cursor:pointer;margin:4px 4px 4px 0}.btn.alt{background:transparent;color:var(--acc)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}.row label{display:flex;flex-direction:column;font-size:.85rem;color:var(--mute);gap:2px}
+.fb{margin-top:6px;padding:6px 10px;border-radius:8px;display:none}.fb.ok{display:block;background:var(--okbg);color:var(--ok)}.fb.no{display:block;background:var(--badbg);color:var(--bad)}
+.warn{color:var(--bad);font-weight:600}.good{color:var(--ok);font-weight:600}
+table{border-collapse:collapse;font-size:.88rem}td,th{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}.scroll{overflow-x:auto}
+td.hi{background:var(--hi)}
+.regs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0}
+.reg{border:2px solid var(--line);border-radius:8px;padding:6px 10px;text-align:center}.reg b{display:block;font-size:.75rem;color:var(--mute)}.reg.hot{border-color:var(--acc);background:var(--accbg)}
+.step{background:var(--hi);border-radius:8px;padding:8px 12px;margin:8px 0;min-height:3em}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.no{background:var(--badbg);border-color:var(--bad)}
+.chips button{font:inherit;font-size:.85rem;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;margin:0 4px 4px 0}.chips button.on{background:var(--acc);color:var(--onink);border-color:var(--acc)}
+.slot{display:inline-block;min-width:64px;text-align:center;border:2px solid var(--line);border-radius:8px;padding:6px 8px;margin:3px;background:var(--card);color:var(--ink);font:inherit}.slot.sw{cursor:pointer;border-style:dashed}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Hardware Lab</h1>
+<p class="sub">Chapter 3 · Cambridge IGCSE &amp; O Level Computer Science · tap a tab, then play.</p>
+<nav id="nav"></nav><main id="main"></main>
+</div>
+<script>
+const $=s=>document.querySelector(s),R=n=>Math.floor(Math.random()*n),sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const tabs=[['cpu','CPU & FDE'],['dev','Devices'],['sen','Sensors'],['sto','Memory & storage'],['net','Network'],['qz','Quiz']];
+const nav=$('#nav'),main=$('#main'),V={};
+tabs.forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.id='t-'+k;b.onclick=()=>show(k);nav.appendChild(b);const d=document.createElement('section');d.hidden=true;V[k]=d;main.appendChild(d)});
+function show(k){tabs.forEach(([x])=>{V[x].hidden=x!==k;$('#t-'+x).classList.toggle('on',x===k)});try{location.hash=k}catch(e){}}
+function fb(el,ok,m){el.className='fb '+(ok?'ok':'no');el.textContent=m}
+function quiz(host,Qs){let i=0,s=0,done=false;function go(){if(i>=Qs.length){host.innerHTML='<div class="card"><h2>Finished!</h2><p class="big">'+s+' / '+Qs.length+'</p><button class="btn" id="qr">Try again</button></div>';host.querySelector('#qr').onclick=()=>{i=0;s=0;go()};return}
+ const q=Qs[i];done=false;host.innerHTML='<div class="card"><p class="sub">'+q[0]+' · question '+(i+1)+' of '+Qs.length+' · score '+s+'</p><h2>'+q[1]+'</h2><div class="o"></div><div class="fb"></div><button class="btn n" hidden>Next</button></div>';
+ const o=host.querySelector('.o'),f=host.querySelector('.fb'),n=host.querySelector('.n');
+ q[2].forEach((t,k)=>{const b=document.createElement('button');b.className='opt';b.textContent=t;b.onclick=()=>{if(done)return;done=true;const ok=k===q[3];if(ok)s++;b.classList.add(ok?'ok':'no');if(!ok)o.children[q[3]].classList.add('ok');fb(f,ok,(ok?'Correct. ':'Not quite. ')+q[4]);n.hidden=false};o.appendChild(b)});
+ n.onclick=()=>{i++;go()}}go()}
+
+// CPU
+V.cpu.innerHTML=`<div class="card"><h2>Fetch–decode–execute (FDE) cycle</h2><p>The CPU contains the <b>control unit (CU)</b>, <b>arithmetic &amp; logic unit (ALU)</b>, registers and buses. In the von Neumann (stored program) model, instructions and data live in memory and instructions run in sequence. Step through a tiny program: each instruction is an <b>opcode</b> (what to do) plus an <b>operand</b> (the data or address).</p>
+<div class="regs" id="rg"></div><div class="step" id="st"></div><button class="btn" id="nx">Next step</button><button class="btn alt" id="ni">Run whole instruction</button><button class="btn alt" id="rs">Reset</button>
+<div class="scroll"><table id="mt"></table></div>
+<div class="tip">PC = program counter (address of next instruction) · MAR = memory address register · MDR = memory data register · CIR = current instruction register · ACC = accumulator (holds ALU results temporarily).</div></div>
+<div class="card"><h2>Performance calculator</h2><div class="row"><label>Address bus width (bits)<input type="number" id="ab" value="16" min="1" max="64"></label><label>Clock speed (GHz)<input type="number" id="ck" value="3.5" step="0.1" min="0.1"></label><label>Number of cores<input type="number" id="co" value="4" min="1" max="16"></label></div><p id="po"></p><div class="tip">More bus width, higher clock speed, bigger cache (fast memory inside the CPU) and more cores can all improve performance, but doubling the cores doesn’t double performance because the cores must communicate. Overclocking can cause overheating and crashes.</div></div>`;
+const M0=['LDA 8','ADD 9','STO 10','HLT','','','','',5,7,0];let M,S;
+function reset(){M=[...M0];S={pc:0,mar:'',mdr:'',cir:'',acc:0,ph:0,msg:'Press “Next step” to begin. PC holds 0: the address of the first instruction.',hot:''};draw()}
+const ph=['PC → MAR: the address in the PC is copied to the MAR (address bus).','Memory[MAR] → MDR: the instruction at that address is copied into the MDR.','MDR → CIR: the instruction is copied to the current instruction register.','PC is incremented by 1 so it points to the next instruction.','DECODE: the control unit splits the CIR into opcode and operand.','EXECUTE: the CU sends control signals (control bus) so the instruction is carried out.'];
+function step(){if(S.halt)return;const p=S.ph;S.hot=['pc,mar','mar,mdr','mdr,cir','pc','cir',''][p];
+ if(p===0)S.mar=S.pc;if(p===1)S.mdr=M[S.mar];if(p===2)S.cir=S.mdr;if(p===3)S.pc++;S.msg=ph[p];
+ if(p===4){const[o,a]=S.cir.split(' ');S.msg+=' Opcode = '+o+(a?', operand = '+a:'')+'.'}
+ if(p===5){const[o,a]=S.cir.split(' ');S.hot='acc';if(o==='LDA'){S.mar=+a;S.mdr=M[a];S.acc=M[a];S.msg+=' LDA: copy the value at address '+a+' ('+M[a]+') into the ACC.'}
+  else if(o==='ADD'){S.mar=+a;S.mdr=M[a];S.acc+=M[a];S.msg+=' ADD: the ALU adds the value at address '+a+' ('+M[a]+') to the ACC → '+S.acc+'.'}
+  else if(o==='STO'){S.mar=+a;S.mdr=S.acc;M[a]=S.acc;S.msg+=' STO: the ACC value ('+S.acc+') is written to address '+a+' via the MDR/MAR.'}
+  else{S.halt=1;S.msg+=' HLT: program stopped. Memory address 10 now holds 5 + 7 = '+M[10]+'.'}}
+ S.ph=(p+1)%6;draw()}
+function draw(){$('#rg').innerHTML=[['PC','pc'],['MAR','mar'],['MDR','mdr'],['CIR','cir'],['ACC','acc']].map(([n,k])=>'<div class="reg'+(S.hot.split(',').includes(k)?' hot':'')+'"><b>'+n+'</b>'+(S[k]===''?'–':S[k])+'</div>').join('');$('#st').textContent=S.msg;
+ $('#mt').innerHTML='<tr><th>Address</th>'+M0.map((_,i)=>'<th>'+i+'</th>').join('')+'</tr><tr><th>Contents</th>'+M0.map((_,i)=>'<td class="'+(i===S.mar&&S.mar!==''?'hi':'')+'">'+M[i]+'</td>').join('')+'</tr>'}
+$('#nx').onclick=step;$('#ni').onclick=()=>{if(S.halt)return;do step();while(S.ph!==0&&!S.halt)};$('#rs').onclick=reset;reset();
+function pf(){const n=Math.min(64,Math.max(1,+$('#ab').value||1)),c=Math.max(1,+$('#co').value||1),g=+$('#ck').value||0;$('#po').innerHTML='A '+n+'-bit address bus can address <b>'+(2n**BigInt(n)).toLocaleString('en-US')+'</b> memory locations (2<sup>'+n+'</sup>).<br>'+g+' GHz = <b>'+(g*1e9).toLocaleString('en-US')+'</b> clock cycles per second.<br>'+c+' core(s) need <b>'+(c*(c-1)/2)+'</b> communication channel(s) (dual core = 1, quad core = 6).'}
+['#ab','#ck','#co'].forEach(x=>$(x).oninput=pf);pf();
+
+// DEVICES
+const DV={'Barcode scanner':['Input','A red laser or LED scans across the dark and light bars. Dark bars reflect little light; the reflected light is read by photoelectric sensors and turned into a digital pattern, then the number is looked up in the stock database.','Supermarket checkouts, automatic stock control.'],
+'QR code scanner':['Input','A camera/app converts the pattern of dark and light squares into data. Holds far more data than a barcode, has built-in error checking, and needs only a phone camera.','Web links, boarding passes. Risk: “attagging” (malicious codes).'],
+'Optical mouse':['Input','A red LED lights the surface while a tiny camera takes about 1500 images per second; the processor works out movement from the changes. No moving parts, so more reliable, and it works on most surfaces.','Pointing and selecting.'],
+'Digital camera':['Input','Light hits a grid of sensors (pixels). An ADC turns each pixel’s charge into brightness levels; colour is stored too (24-bit RGB = 8 bits for each of 3 colours).','Photos and video.'],
+'Microphone':['Input','Sound waves vibrate a diaphragm, producing an electric current that is converted to digital by an ADC.','Voice recording, calls.'],
+'Touch screen':['Input & output','Capacitive: detects the finger’s change in the electrostatic field (projective types allow multi-touch). Resistive: two layers press together. Infrared: sensors detect broken beams.','Phones, tablets, kiosks.'],
+'2D / 3D scanner':['Input','2D scanners capture flat pages (with OCR to read text, e.g. passports). 3D scanners capture solid objects using lasers and other technologies to build a 3D image.','Document capture, passports, modelling objects.'],
+'Inkjet printer':['Output','Sprays tiny droplets of ink; good for one-off photos and low volume.','Home and photo printing.'],
+'Laser printer':['Output','Uses a laser and toner; fast, large toner supply, suited to high-volume printing.','Offices, large print jobs.'],
+'3D printer':['Output','Additive manufacturing: builds a solid object up layer by layer from a digital design, using inkjet or laser based technology.','Prototypes, medical parts, models.'],
+'LCD screen':['Output','Liquid crystals don’t make light, so the screen needs backlighting (older: CCFL tubes; newer: LEDs). “LED screens” are usually LCDs that are LED backlit.','Monitors, TVs, phones.'],
+'OLED screen':['Output','Organic films generate their own light, so no backlight is needed. Thinner, lighter, flexible, and lower power than LCD.','Phones, curved TVs.'],
+'Speaker':['Output','A DAC converts digital sound to an analogue current; the changing current in a coil moves a cone to make sound waves.','Audio output.'],
+'Actuator':['Output','Turns a control signal (via a DAC if needed) into physical movement, e.g. opening a valve or turning a motor.','Heaters, pumps, motors, vending machine helixes.']};
+V.dev.innerHTML=`<div class="card"><h2>Device explorer</h2><select id="ds"></select><div id="dd"></div></div><div id="dq"></div>`;
+Object.keys(DV).forEach(k=>$('#ds').add(new Option(k,k)));
+function dd(){const d=DV[$('#ds').value];$('#dd').innerHTML='<p><b>'+d[0]+'</b></p><p>'+d[1]+'</p><p><i>Used for:</i> '+d[2]+'</p>'}$('#ds').onchange=dd;dd();
+quiz($('#dq'),sh([['Input or output?','Keyboard',0],['Input or output?','Speaker',1],['Input or output?','Barcode scanner',0],['Input or output?','3D printer',1],['Input or output?','Microphone',0],['Input or output?','Light projector',1],['Input or output?','Digital camera',0],['Input or output?','Actuator',1]].map(([a,b,c])=>[a,b,['Input device','Output device'],c,c?'It sends data or results out of the computer in a human-usable (or physical) form.':'It converts external data into a form the computer can process.'])));
+
+// SENSORS
+V.sen.innerHTML=`<div class="card"><h2>Sensor → ADC → microprocessor → actuator</h2><p>Real-world data is <b>analogue</b>. An <b>analogue-to-digital converter (ADC)</b> turns the sensor reading into binary; the microprocessor compares it with a stored value and sends a signal (via a <b>digital-to-analogue converter, DAC</b>, if needed) to an <b>actuator</b>.</p>
+<div class="row"><label>Scenario<select id="sc"><option value="0">Street lamp (light sensor)</option><option value="1">Greenhouse heater (temperature sensor)</option></select></label></div>
+<label id="sl" style="display:block;font-size:.9rem;color:var(--mute)">Sensor reading: <b id="sv"></b><input type="range" id="sr" min="0" max="100" value="60"></label>
+<div class="row"><label>Stored value (threshold)<input type="number" id="th" value="30" min="0" max="100"></label></div>
+<div class="mono" id="so"></div>
+<div class="tip">Monitoring systems only read and report (e.g. a patient’s vital signs compared with keyed-in ranges, raising an alarm if out of range). Control systems also change the process using actuators, which then changes the next sensor reading (feedback). Sensors are sampled repeatedly, e.g. every few seconds.</div></div>
+<div class="card"><h2>Common sensors</h2><div class="scroll"><table><tr><th>Sensor</th><th>Example use</th></tr><tr><td>Infrared / PIR</td><td>Security alarms (broken beam, body heat)</td></tr><tr><td>Pressure</td><td>Weighing lorries; pressure pads</td></tr><tr><td>Acoustic</td><td>Footsteps or breaking glass in an alarm</td></tr><tr><td>Magnetic field</td><td>Anti-lock braking (wheel speed); phones</td></tr><tr><td>Accelerometer</td><td>Car deceleration; screen rotation</td></tr><tr><td>Proximity</td><td>Detects a face near a mobile phone</td></tr><tr><td>Gas / pH / level / flow</td><td>CO<sub>2</sub>/O<sub>2</sub> monitoring; chemical processes; tanks; pipes</td></tr></table></div></div>`;
+function sen(){const s=+$('#sc').value,v=+$('#sr').value,t=+$('#th').value;const lab=s?'Temperature: '+v+' °C':'Light level: '+v+' %';$('#sv').textContent=lab;const adc=Math.round(v/100*255),tb=Math.round(t/100*255);
+ const on=s?v<t:v<t;$('#so').innerHTML='Sensor (analogue) '+v+'<br>ADC → <b>'+adc.toString(2).padStart(8,'0')+'</b> ('+adc+')<br>Stored value → '+tb.toString(2).padStart(8,'0')+' ('+tb+')<br>Microprocessor: '+adc+(adc<tb?' &lt; ':' ≥ ')+tb+' → '+(s?(on?'<span class="warn">too cold: heater actuator ON 🔥</span>':'<span class="good">warm enough: heater OFF</span>'):(on?'<span class="warn">dark: lamp ON 💡</span>':'<span class="good">bright: lamp OFF</span>'))}
+['#sc','#sr','#th'].forEach(x=>$(x).oninput=sen);sen();
+
+// STORAGE
+V.sto.innerHTML=`<div class="card"><h2>Primary and secondary storage</h2><div class="scroll"><table><tr><th></th><th>RAM</th><th>ROM</th></tr><tr><td>Read/write?</td><td>Both; contents can change</td><td>Read only</td></tr><tr><td>Volatile?</td><td>Yes: contents lost without power</td><td>No (non-volatile)</td></tr><tr><td>Holds</td><td>Programs and data currently in use</td><td>Start-up instructions (bootstrap)</td></tr></table></div>
+<div class="scroll"><table style="margin-top:10px"><tr><th></th><th>DRAM</th><th>SRAM</th></tr><tr><td>Built from</td><td>transistors + capacitors (needs refreshing)</td><td>flip-flops (no refresh)</td></tr><tr><td>Speed / cost</td><td>slower (~60 ns), cheaper, higher capacity, less power</td><td>faster (~25 ns), more expensive</td></tr><tr><td>Used for</td><td>main memory</td><td>CPU cache</td></tr></table></div>
+<div class="scroll"><table style="margin-top:10px"><tr><th>Secondary type</th><th>How data is stored</th></tr><tr><td>Magnetic (HDD)</td><td>magnetised patterns on spinning platters, read by a head</td></tr><tr><td>Optical (CD, DVD, Blu-ray)</td><td>pits and lands on a spiral track read by a laser. CD: red 780 nm; DVD: red 650 nm; Blu-ray: blue laser, smaller pits, much more data</td></tr><tr><td>Solid state (SSD, flash)</td><td>electronic memory, no moving parts, non-volatile</td></tr></table></div></div>
+<div class="card"><h2>Virtual memory</h2><p>When RAM fills, the <b>oldest</b> data moves to <b>swap space</b> on the HDD/SSD. Virtual memory = RAM + swap space. Open programs, and click a program in swap to bring it back.</p><div><b>RAM (4 slots):</b> <span id="vr"></span></div><div><b>Swap on disk:</b> <span id="vs"></span></div><button class="btn" id="vo">Open new program</button><button class="btn alt" id="vx">Reset</button><p id="vm"></p><div class="tip">With a hard disk, constantly swapping data in and out causes <b>disk thrashing</b>, which slows the computer.</div></div>
+<div class="card"><h2>Cloud storage</h2><p>Data is stored on remote servers (owned by a provider) and accessed over the internet. Benefits include access from anywhere and easy backup; drawbacks include needing an internet connection and relying on the provider’s security.</p></div>`;
+let ram,swp,pn;function vres(){ram=[1,2,3];swp=[];pn=3;vd('RAM has 3 of 4 slots used.')}
+function vd(m){$('#vr').innerHTML=ram.map(p=>'<span class="slot">P'+p+'</span>').join('')+Array(4-ram.length).fill('<span class="slot">free</span>').join('');$('#vs').innerHTML=swp.length?swp.map(p=>'<button class="slot sw" data-p="'+p+'">P'+p+'</button>').join(''):'<span class="sub">empty</span>';$('#vm').textContent=m;$('#vs').querySelectorAll('button').forEach(b=>b.onclick=()=>{const p=+b.dataset.p;swp=swp.filter(x=>x!==p);let o='';if(ram.length>=4){const x=ram.shift();swp.push(x);o=' The oldest program (P'+x+') moved out to make room.'}ram.push(p);vd('P'+p+' moved from swap back into RAM.'+o)})}
+$('#vo').onclick=()=>{pn++;let m='Opened P'+pn+'.';if(ram.length>=4){const x=ram.shift();swp.push(x);m+=' RAM was full, so the oldest data (P'+x+') moved to swap space.'}ram.push(pn);vd(m)};$('#vx').onclick=vres;vres();
+
+// NETWORK
+V.net.innerHTML=`<div class="card"><h2>NIC, MAC and IP addresses</h2><p>A <b>network interface card (NIC)</b> lets a device join a network and holds its <b>MAC address</b>: 48 bits shown as six groups of two hex digits, set by the manufacturer (the first half identifies the manufacturer, the second half is the device’s serial number). An <b>IP address</b> is assigned by the network: a router gives each device a <b>private</b> IP, while the router itself has a <b>public</b> IP from the ISP.</p>
+<div class="scroll"><table><tr><th></th><th>MAC</th><th>IPv4</th><th>IPv6</th></tr><tr><td>Size</td><td>48 bits</td><td>32 bits</td><td>128 bits</td></tr><tr><td>Shown as</td><td>6 × 2 hex digits</td><td>4 numbers 0–255</td><td>8 groups of hex, with colons</td></tr></table></div></div>
+<div class="card"><h2>MAC address checker</h2><input type="text" id="mc" value="00:1A:2B:3C:4D:5E" maxlength="17"><div id="mo"></div></div>
+<div class="card"><h2>IPv4 address checker</h2><input type="text" id="ip" value="192.168.1.25" maxlength="15"><div class="mono" id="io"></div><p id="ic"></p><div class="tip">Routers also direct packets between networks. With only 32 bits, IPv4 allows 2³² = 4 294 967 296 addresses, which is why the 128-bit IPv6 was introduced.</div></div>`;
+function mc(){const v=$('#mc').value.trim().toUpperCase(),ok=/^([0-9A-F]{2}[:-]){5}[0-9A-F]{2}$/.test(v);const g=v.split(/[:-]/);$('#mo').innerHTML=ok?'<span class="good">Valid MAC format.</span><br>Manufacturer part: '+g.slice(0,3).join(':')+' · Serial part: '+g.slice(3).join(':')+'<br>Binary of first group: '+parseInt(g[0],16).toString(2).padStart(8,'0'):'<span class="warn">Not valid: needs six pairs of hex digits (0–9, A–F).</span>'}
+function ip(){const v=$('#ip').value.trim(),p=v.split('.'),ok=p.length===4&&p.every(x=>/^\d{1,3}$/.test(x)&&+x<=255);$('#io').innerHTML=ok?p.map(x=>(+x).toString(2).padStart(8,'0')).join('.'):'<span class="warn">Invalid: four numbers from 0 to 255.</span>';const a=+p[0],b=+p[1];$('#ic').textContent=ok?(a===10||(a===172&&b>=16&&b<=31)||(a===192&&b===168)?'This is in a private range (assigned by a router on a local network, so it could be reused on other networks).':'Not in a private range: could be a public address, unique on the internet.'):''}
+$('#mc').oninput=mc;$('#ip').oninput=ip;mc();ip();
+
+// QUIZ
+const Q=[
+['Architecture','Which parts make up the CPU?',['CU, ALU and registers','RAM, ROM and HDD','Keyboard, mouse, screen','NIC, router, MAC'],0,'The CPU contains the control unit, ALU and registers (connected by buses).'],
+['Architecture','What is the main idea of the von Neumann architecture?',['Programs and data are stored in memory and instructions run in sequence','Only data is stored','Programs run on separate chips','No registers are used'],0,'It is the “stored program” concept.'],
+['Architecture','What does the program counter (PC) hold?',['The current instruction','The address of the next instruction to fetch','The result of a calculation','The data to write'],1,'The PC holds the address of the next instruction.'],
+['Architecture','The MAR stores…',['data just read from memory','the address of the memory location being read from or written to','the opcode','the clock speed'],1,'MAR = memory address register.'],
+['Architecture','The MDR stores…',['the next address','the result of the ALU','data just read from, or about to be written to, memory','the instruction set'],2,'MDR = memory data register.'],
+['Architecture','Which register holds temporary results during ALU calculations?',['CIR','ACC','MAR','PC'],1,'The accumulator (ACC).'],
+['Architecture','Which register holds the instruction being decoded and executed?',['CIR','PC','MDR','ACC'],0,'CIR = current instruction register.'],
+['Architecture','Which bus is unidirectional between the CPU and memory?',['Address bus','Data bus','Control bus','All of them'],0,'Addresses only travel one way. Data and control buses are bidirectional.'],
+['Architecture','How many memory locations can a 16-bit address bus address?',['16','256','65 536','4 294 967 296'],2,'2¹⁶ = 65 536.'],
+['Architecture','What is the correct start of the fetch stage?',['PC address is copied to MAR, then memory contents go to MDR, then to CIR','ACC is copied to PC','CIR is decoded before anything is read','MDR is copied to MAR first'],0,'After the copy to CIR, the PC is incremented.'],
+['Architecture','What does a 3.5 GHz clock speed mean?',['3.5 million instructions','3.5 billion clock cycles per second','3.5 thousand bits','3.5 seconds per cycle'],1,'1 GHz = a billion cycles per second.'],
+['Architecture','A problem with overclocking is…',['it lowers the temperature','overheating and instability or crashes','it reduces bus width','it deletes cache'],1,'Running beyond design limits can unsynchronise operations and overheat the CPU.'],
+['Architecture','Why does cache improve performance?',['It is inside the CPU so access is much faster than RAM','It is larger than the hard drive','It is permanent storage','It increases core count'],0,'The CPU checks the cache first, which holds frequently used data and instructions.'],
+['Architecture','Why does a quad-core CPU not run exactly 4× faster than a single core?',['Cores communicate (e.g. 6 channels), reducing the gain','Cores have no ALU','Clock speed drops to zero','It is a myth that cores help'],0,'Communication between cores limits the speed-up.'],
+['Architecture','In an instruction, what is the opcode?',['The data to act on','The operation to be performed','The memory address of the PC','The clock signal'],1,'The operand is the data (or location) it acts on.'],
+['Architecture','Which is an embedded system?',['A laptop','A washing machine controller','A desktop PC','A games console used for many apps'],1,'Embedded systems do a specific set of functions; general-purpose computers are not embedded systems.'],
+['Devices','How does a barcode scanner read a code?',['It photographs it with flash','Red laser/LED light reflects off the bars and sensors read the pattern','It measures heat','It listens to sound'],1,'Dark bars reflect little light.'],
+['Devices','Which is an advantage of QR codes over barcodes?',['They hold much more data','They need an expensive laser','They can’t be scanned by phones','They hold less data'],0,'They also include error checking and can be read by a phone camera.'],
+['Devices','What is “attagging”?',['A printing fault','Using QR codes to send users to malicious content','A touch screen error','A sensor calibration'],1,'A disadvantage of QR codes.'],
+['Devices','Why is an optical mouse more reliable than a mechanical mouse?',['No moving parts','It uses a ball','It is wireless','It is cheaper'],0,'It uses an LED and camera instead.'],
+['Devices','Which touch screen type allows multi-touch?',['Projective capacitive','Resistive','Both always','Neither'],0,'Projective capacitive screens support multi-touch.'],
+['Devices','In a digital camera, what does the ADC do?',['Prints the photo','Converts each pixel’s electric charge into digital brightness values','Stores the lens','Sends the picture by wifi'],1,'Analogue light data must be digital for the computer.'],
+['Devices','Which printer suits high-volume printing?',['Inkjet','Laser','Neither','Both equally'],1,'Laser printers have large toner supplies and are fast; inkjets suit one-off photos.'],
+['Devices','How does a 3D printer make an object?',['Cuts a block','Adds material layer by layer (additive manufacturing)','Melts the whole design at once','Draws it on paper'],1,'Additive manufacturing.'],
+['Devices','Why does an LCD screen need a backlight?',['Liquid crystals don’t produce light','LEDs are cold','Pixels are too large','To refresh the RAM'],0,'OLEDs, by contrast, make their own light.'],
+['Devices','What does a DAC do for a loudspeaker?',['Converts digital sound data into an analogue signal','Stores sound','Increases bit depth','Encrypts the audio'],0,'The analogue current moves the speaker cone.'],
+['Devices','What does an actuator do?',['Measures temperature','Turns a control signal into physical movement','Stores files','Converts analogue to digital'],1,'E.g. a motor or valve.'],
+['Sensors','What does an ADC do in a control system?',['Converts analogue sensor readings into digital data','Moves a motor','Stores programs','Cools the CPU'],0,'A DAC does the reverse for actuators.'],
+['Sensors','What is the difference between monitoring and control systems?',['Control systems can change the process using actuators; monitoring only reads and reports','They are identical','Monitoring uses actuators only','Control systems have no sensors'],0,'Control systems have feedback: outputs affect later sensor readings.'],
+['Sensors','Which sensor would be best to detect a body entering a room in an alarm?',['Infrared sensor','pH sensor','Gas sensor','Level sensor'],0,'Infrared (and PIR) detect movement or body heat.'],
+['Sensors','A lorry’s weight at a weighing station would be measured with…',['Pressure sensor','Acoustic sensor','Light sensor','Magnetic sensor'],0,'Pressure sensors.'],
+['Sensors','Anti-lock braking systems use which sensor to check wheel speed?',['Magnetic field sensor','Temperature sensor','Humidity sensor','Gas sensor'],0,'The book’s ABS example uses magnetic field sensors.'],
+['Storage','Which statement about RAM is true?',['Non-volatile, read only','Volatile, can be read and written','Used to store the bootstrap','Slower than a hard drive'],1,'RAM loses its contents when power is off.'],
+['Storage','What is stored in ROM?',['Start-up (bootstrap) instructions','Open documents','Browser history','Virtual memory'],0,'ROM is non-volatile and read only.'],
+['Storage','Which statement is true about DRAM vs SRAM?',['DRAM needs refreshing and is cheaper; SRAM is faster and used in cache','SRAM is cheaper','DRAM is used for CPU cache','Both are non-volatile'],0,'DRAM uses capacitors that must be refreshed.'],
+['Storage','Which is secondary storage?',['Cache','SSD','Register','MAR'],1,'HDD, SSD and optical discs are non-volatile secondary storage.'],
+['Storage','Which has no moving parts?',['SSD','HDD','DVD drive','CD drive'],0,'Solid state storage is electronic.'],
+['Storage','How is data stored on a DVD?',['As magnetic domains','As pits and lands on a spiral track read by a laser','In capacitors','In flip-flops'],1,'This is optical storage.'],
+['Storage','Why can Blu-ray store more than a DVD?',['A blue laser with a shorter wavelength allows smaller pits and lands','It is thicker','It is magnetic','It uses a red laser'],0,'Smaller pits and tracks mean more data.'],
+['Storage','What is virtual memory?',['RAM plus swap space on the HDD/SSD','Cache','A type of ROM','Cloud storage'],0,'The oldest data is moved out of RAM when it fills up.'],
+['Storage','What is “disk thrashing”?',['A disk wearing out','Constant swapping between RAM and a hard disk slowing the computer','Formatting a disk','A virus'],1,'A drawback of using an HDD for virtual memory.'],
+['Storage','What is cloud storage?',['Data kept on remote servers accessed over the internet','Data in the CPU','A type of SSD in your PC','ROM on a motherboard'],0,'The provider owns and maintains the servers.'],
+['Network','What does a NIC do?',['Lets a device connect to a network; holds its MAC address','Stores web pages','Converts analogue to digital','Cools the CPU'],0,'NIC = network interface card.'],
+['Network','Which describes a MAC address?',['48 bits, six groups of two hex digits, set by the manufacturer','32 bits, four numbers','Assigned by the ISP','Changes every time you connect'],0,'It identifies the device hardware.'],
+['Network','IPv6 addresses are…',['32 bits','48 bits','128 bits written in hexadecimal groups','8 bits'],2,'IPv6 was introduced because IPv4’s 32 bits give too few addresses.'],
+['Network','What is assigned to a device by a router on a local network?',['A private IP address','A MAC address','A public IP address','A packet number'],0,'The router itself has a public IP address from the ISP.'],
+['Network','Devices behind one router all share…',['the same public IP address (with different private IPs)','the same MAC address','the same private IP','nothing'],0,'The router’s public IP represents them on the internet.']];
+V.qz.innerHTML='<div class="chips" id="qc"></div><div id="qb"></div>';
+['All','Architecture','Devices','Sensors','Storage','Network'].forEach(t=>{const b=document.createElement('button');b.textContent=t+' ('+(t==='All'?Q.length:Q.filter(q=>q[0]===t).length)+')';b.onclick=()=>{[...$('#qc').children].forEach(x=>x.classList.remove('on'));b.classList.add('on');quiz($('#qb'),t==='All'?Q:Q.filter(q=>q[0]===t))};$('#qc').appendChild(b)});
+$('#qc').children[0].click();
+const h=(location.hash||'').slice(1);show(V[h]?h:'cpu');
+</script>
+</body>
+</html>
